@@ -1,4 +1,7 @@
-"""Creates the demo user accounts (run once). Passwords are stored as salted hashes only."""
+"""Create the demo user accounts (run once).
+
+Passwords are stored as salted hashes only.
+"""
 from auth import create_user, save_users
 
 users = {}
