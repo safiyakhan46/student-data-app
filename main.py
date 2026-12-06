@@ -19,7 +19,12 @@ REPORT_FILE = "results_report.txt"
 
 
 def login():
-    users = load_users()
+    """Ask for credentials up to MAX_ATTEMPTS times; return user or None."""
+    try:
+        users = load_users()
+    except FileNotFoundError:
+        print("No user accounts found. Run 'python setup_users.py' first.")
+        return None
     for attempt in range(1, MAX_ATTEMPTS + 1):
         username = input("Username: ").strip()
         password = getpass("Password: ")
@@ -27,29 +32,34 @@ def login():
         if user:
             print(f"\nWelcome, {username} ({user['role']}).")
             return user
-        print(f"Invalid username or password ({MAX_ATTEMPTS - attempt} attempts left).")
+        remaining = MAX_ATTEMPTS - attempt
+        word = "attempt" if remaining == 1 else "attempts"
+        print(f"Invalid username or password ({remaining} {word} left).")
     print("Too many failed attempts. Access denied.")
     return None
 
 
 def admin_menu(students):
+    """Menu for administrators: list, add and edit student profiles."""
     while True:
-        print("\n[Admin] 1. List students  2. Add student  3. Edit profile  4. Logout")
+        print("\n[Admin] 1. List students  2. Add student  "
+              "3. Edit profile  4. Logout")
         choice = input("Choose: ").strip()
         if choice == "1":
             display_students(students)
         elif choice == "2":
             try:
-                add_student(students, input("New ID: ").strip(), input("Name: ").strip(),
-                            input("Course: ").strip())
+                add_student(students, input("New ID: ").strip(),
+                            input("Name: ").strip(), input("Course: ").strip())
                 save_students(students, DATA_FILE)
                 print("Student added.")
             except ValueError as error:
                 print(f"Error: {error}")
         elif choice == "3":
-            s = find_student(students, input("Student ID: ").strip())
-            if s:
-                update_profile(s, input("New name (blank to keep): ").strip(),
+            student = find_student(students, input("Student ID: "))
+            if student:
+                update_profile(student,
+                               input("New name (blank to keep): ").strip(),
                                input("New course (blank to keep): ").strip())
                 save_students(students, DATA_FILE)
                 print("Profile updated.")
@@ -60,20 +70,22 @@ def admin_menu(students):
 
 
 def lecturer_menu(students):
+    """Menu for lecturers: results, grades, summary and reports."""
     while True:
-        print("\n[Lecturer] 1. View results  2. Record grade  3. Class summary  "
-              "4. Generate report  5. Logout")
+        print("\n[Lecturer] 1. View results  2. Record grade  "
+              "3. Class summary  4. Generate report  5. Logout")
         choice = input("Choose: ").strip()
         if choice == "1":
             display_students(students)
         elif choice == "2":
-            s = find_student(students, input("Student ID: ").strip())
-            if not s:
+            student = find_student(students, input("Student ID: "))
+            if not student:
                 print("Student not found.")
                 continue
             try:
-                subject = input(f"Subject ({', '.join(SUBJECTS)}): ").strip()
-                record_grade(s, subject, int(input("Mark (0-100): ")))
+                subject = input(f"Subject ({', '.join(SUBJECTS)}): ")
+                mark = int(input("Mark (0-100): "))
+                record_grade(student, subject, mark)
                 save_students(students, DATA_FILE)
                 print("Grade recorded.")
             except ValueError as error:
@@ -81,13 +93,18 @@ def lecturer_menu(students):
         elif choice == "3":
             display_summary(build_summary(students))
         elif choice == "4":
-            print(f"Report saved to {generate_report(students, REPORT_FILE)}")
+            path = generate_report(students, REPORT_FILE)
+            print(f"Report saved to {path}")
         elif choice == "5":
             break
 
 
 def student_menu(students, user):
+    """Menu for students: view their own results only."""
     me = find_student(students, user["student_id"])
+    if me is None:
+        print("Your student record could not be found. Contact the admin.")
+        return
     while True:
         print("\n[Student] 1. View my results  2. Logout")
         choice = input("Choose: ").strip()
@@ -98,7 +115,12 @@ def student_menu(students, user):
 
 
 def main():
-    students = load_students(DATA_FILE)
+    """Load the data, log the user in and open the menu for their role."""
+    try:
+        students = load_students(DATA_FILE)
+    except FileNotFoundError as error:
+        print(f"Error: {error}. Check the data folder and try again.")
+        return
     print("=== Student Management System ===")
     user = login()
     if user is None:
