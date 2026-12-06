@@ -1,32 +1,115 @@
-"""Student Data Application - main menu (LO4 prototype)."""
-from data_loader import load_students
-from display import display_students, display_student, find_student
+"""Student Management System - main program (LO4 mini-project).
+
+Users log in, then see a menu that matches their role:
+  admin    - manage student profiles
+  lecturer - record grades, view results and generate reports
+  student  - view their own results
+"""
+from getpass import getpass
+
+from auth import MAX_ATTEMPTS, load_users, verify_login
+from data_loader import SUBJECTS, load_students
+from display import display_student, display_students, find_student
+from records import add_student, record_grade, save_students, update_profile
+from reports import generate_report
 from summary import build_summary, display_summary
 
 DATA_FILE = "data/students.csv"
+REPORT_FILE = "results_report.txt"
+
+
+def login():
+    users = load_users()
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        username = input("Username: ").strip()
+        password = getpass("Password: ")
+        user = verify_login(users, username, password)
+        if user:
+            print(f"\nWelcome, {username} ({user['role']}).")
+            return user
+        print(f"Invalid username or password ({MAX_ATTEMPTS - attempt} attempts left).")
+    print("Too many failed attempts. Access denied.")
+    return None
+
+
+def admin_menu(students):
+    while True:
+        print("\n[Admin] 1. List students  2. Add student  3. Edit profile  4. Logout")
+        choice = input("Choose: ").strip()
+        if choice == "1":
+            display_students(students)
+        elif choice == "2":
+            try:
+                add_student(students, input("New ID: ").strip(), input("Name: ").strip(),
+                            input("Course: ").strip())
+                save_students(students, DATA_FILE)
+                print("Student added.")
+            except ValueError as error:
+                print(f"Error: {error}")
+        elif choice == "3":
+            s = find_student(students, input("Student ID: ").strip())
+            if s:
+                update_profile(s, input("New name (blank to keep): ").strip(),
+                               input("New course (blank to keep): ").strip())
+                save_students(students, DATA_FILE)
+                print("Profile updated.")
+            else:
+                print("Student not found.")
+        elif choice == "4":
+            break
+
+
+def lecturer_menu(students):
+    while True:
+        print("\n[Lecturer] 1. View results  2. Record grade  3. Class summary  "
+              "4. Generate report  5. Logout")
+        choice = input("Choose: ").strip()
+        if choice == "1":
+            display_students(students)
+        elif choice == "2":
+            s = find_student(students, input("Student ID: ").strip())
+            if not s:
+                print("Student not found.")
+                continue
+            try:
+                subject = input(f"Subject ({', '.join(SUBJECTS)}): ").strip()
+                record_grade(s, subject, int(input("Mark (0-100): ")))
+                save_students(students, DATA_FILE)
+                print("Grade recorded.")
+            except ValueError as error:
+                print(f"Error: {error}")
+        elif choice == "3":
+            display_summary(build_summary(students))
+        elif choice == "4":
+            print(f"Report saved to {generate_report(students, REPORT_FILE)}")
+        elif choice == "5":
+            break
+
+
+def student_menu(students, user):
+    me = find_student(students, user["student_id"])
+    while True:
+        print("\n[Student] 1. View my results  2. Logout")
+        choice = input("Choose: ").strip()
+        if choice == "1":
+            display_student(me)
+        elif choice == "2":
+            break
 
 
 def main():
     students = load_students(DATA_FILE)
-    print(f"Loaded {len(students)} students from {DATA_FILE}")
-    while True:
-        print("\n1. Display all students\n2. View one student\n3. Class summary\n4. Exit")
-        choice = input("Choose an option: ").strip()
-        if choice == "1":
-            display_students(students)
-        elif choice == "2":
-            s = find_student(students, input("Enter student ID: ").strip())
-            if s:
-                display_student(s)
-            else:
-                print("Student not found.")
-        elif choice == "3":
-            display_summary(build_summary(students))
-        elif choice == "4":
-            print("Goodbye.")
-            break
-        else:
-            print("Invalid option, please choose 1-4.")
+    print("=== Student Management System ===")
+    user = login()
+    if user is None:
+        return
+    if user["role"] == "admin":
+        admin_menu(students)
+    elif user["role"] == "lecturer":
+        lecturer_menu(students)
+    else:
+        student_menu(students, user)
+    print("Logged out.")
 
 
 if __name__ == "__main__":
