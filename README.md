@@ -1,6 +1,6 @@
 # Student Management System
 
-![Tests](https://github.com/<your-username>/student-data-app/actions/workflows/tests.yml/badge.svg)
+![Tests](https://github.com/safiyakhan46/student-data-app/actions/workflows/tests.yml/badge.svg)
 
 A Python console application that helps a college manage student records and results.
 Administrators manage student profiles, lecturers record grades and produce reports,
@@ -26,7 +26,7 @@ and students can view their own results.
 ## Installation / setup
 
 ```bash
-git clone https://github.com/<your-username>/student-data-app.git
+git clone https://github.com/safiyakhan46/student-data-app.git
 cd student-data-app
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
