@@ -9,7 +9,11 @@ from auth import USERS_FILE, create_user, save_users
 
 
 def build_demo_users():
-    """Return the three demo accounts (admin, lecturer and student)."""
+    """Create the three demo accounts.
+
+    Returns:
+        dict: Accounts for ``admin``, ``lecturer1`` and student ``s003``.
+    """
     users = {}
     create_user(users, "admin", "Admin@2026", "admin")
     create_user(users, "lecturer1", "Teach@2026", "lecturer")
@@ -18,7 +22,15 @@ def build_demo_users():
 
 
 def main(path=USERS_FILE):
-    """Write the demo accounts to `path`, asking before overwriting."""
+    """Write the demo accounts, asking before overwriting a file.
+
+    Args:
+        path (str or Path): The users file to create.
+
+    Returns:
+        bool: True if the accounts were written, False if the user
+        chose to keep the existing file.
+    """
     if os.path.exists(path):
         answer = input(f"{path} already exists. Replace it? (y/n): ")
         if answer.strip().lower() != "y":

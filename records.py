@@ -5,7 +5,20 @@ from data_loader import MAX_MARK, MIN_MARK, SUBJECTS
 
 
 def add_student(students, student_id, name, course):
-    """Add a new student with no marks yet. Rejects duplicate IDs."""
+    """Add a new student with no marks yet.
+
+    Args:
+        students (list[dict]): The student list to add to.
+        student_id (str): The new ID; it is trimmed and upper-cased.
+        name (str): The student's full name.
+        course (str): The course name.
+
+    Returns:
+        dict: The new student record.
+
+    Raises:
+        ValueError: If a field is blank or the ID already exists.
+    """
     student_id = student_id.strip().upper()
     name, course = name.strip(), course.strip()
     if not student_id or not name or not course:
@@ -19,7 +32,13 @@ def add_student(students, student_id, name, course):
 
 
 def update_profile(student, name=None, course=None):
-    """Change a student's name and/or course; blank values are ignored."""
+    """Change a student's name and/or course.
+
+    Args:
+        student (dict): The record to change.
+        name (str, optional): New name; blank keeps the current one.
+        course (str, optional): New course; blank keeps the current one.
+    """
     if name and name.strip():
         student["name"] = name.strip()
     if course and course.strip():
@@ -27,7 +46,18 @@ def update_profile(student, name=None, course=None):
 
 
 def record_grade(student, subject, mark):
-    """Record a mark (0-100) for one of the four subjects."""
+    """Record a mark for one of the four subjects.
+
+    Args:
+        student (dict): The record to update.
+        subject (str): ``programming``, ``databases``, ``networking`` or
+            ``maths`` (case and spaces are ignored).
+        mark (int): A whole number from 0 to 100.
+
+    Raises:
+        ValueError: If the subject is unknown, the mark is not a whole
+            number, or it is outside 0-100.
+    """
     subject = subject.strip().lower()
     if subject not in SUBJECTS:
         raise ValueError(f"Unknown subject '{subject}'. "
@@ -40,7 +70,13 @@ def record_grade(student, subject, mark):
 
 
 def save_students(students, path):
-    """Write all students back to the CSV file (blank = not graded)."""
+    """Write all students back to the CSV file.
+
+    Args:
+        students (list[dict]): The records to save; a mark of None is
+            written as a blank cell.
+        path (str or Path): The file to write.
+    """
     fields = ["student_id", "name", "course"] + SUBJECTS
     with open(path, "w", newline="") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=fields,

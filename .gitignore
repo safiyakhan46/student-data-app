@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 results_report.txt
+.coverage
+htmlcov/
+coverage.xml

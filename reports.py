@@ -7,7 +7,15 @@ from summary import build_summary
 
 
 def generate_report(students, path):
-    """Write a dated results report to `path` and return the path."""
+    """Write a dated text report of every student's result.
+
+    Args:
+        students (list[dict]): The records to include.
+        path (str or Path): Where to save the report.
+
+    Returns:
+        str or Path: The path the report was written to.
+    """
     summary = build_summary(students)
     lines = ["STUDENT RESULTS REPORT",
              f"Generated: {datetime.now():%d %B %Y %H:%M}", "",

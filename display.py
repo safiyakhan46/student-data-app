@@ -3,18 +3,36 @@ from calculations import get_result, student_average
 
 
 def format_average(average):
-    """Show an average to 2 decimal places, or '-' when there are no marks."""
+    """Format an average for display.
+
+    Args:
+        average (float or None): The value to show.
+
+    Returns:
+        str: The average to 2 decimal places, or ``-`` when it is None.
+    """
     return f"{average:.2f}" if average is not None else "-"
 
 
 def format_named(pair):
-    """Show a (name, average) pair, or '-' when there is no such student."""
+    """Format a (name, average) pair such as the top student.
+
+    Args:
+        pair (tuple): The student's name and average; both may be None.
+
+    Returns:
+        str: ``Name (average)``, or ``-`` when there is no such student.
+    """
     name, average = pair
     return f"{name} ({average})" if name is not None else "-"
 
 
 def display_students(students):
-    """Print every student with their average and result."""
+    """Print a table of every student with their average and result.
+
+    Args:
+        students (list[dict]): The student records to show.
+    """
     print(f"{'ID':<6}{'Name':<18}{'Course':<14}{'Average':>8}  Result")
     print("-" * 58)
     for student in students:
@@ -25,7 +43,11 @@ def display_students(students):
 
 
 def display_student(student):
-    """Print one student's marks, average and result."""
+    """Print one student's marks, average and result.
+
+    Args:
+        student (dict): The student record to show.
+    """
     print(f"\nStudent: {student['name']} ({student['student_id']})"
           f" - {student['course']}")
     for subject, mark in student["marks"].items():
@@ -37,7 +59,15 @@ def display_student(student):
 
 
 def find_student(students, student_id):
-    """Return the student with this ID (case-insensitive), or None."""
+    """Look up a student by ID (case and spaces are ignored).
+
+    Args:
+        students (list[dict]): The student records to search.
+        student_id (str): The ID typed by the user, e.g. ``s003``.
+
+    Returns:
+        dict or None: The matching record, or None if there is none.
+    """
     student_id = student_id.strip().upper()
     for student in students:
         if student["student_id"] == student_id:

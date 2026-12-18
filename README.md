@@ -6,6 +6,18 @@ A Python console application that helps a college manage student records and res
 Administrators manage student profiles, lecturers record grades and produce reports,
 and students can view their own results.
 
+**Current version:** v4.0-delivery · 53 automated tests · 99% test coverage · PEP 8 clean
+
+## Documentation
+
+| Document | For | Contents |
+|----------|-----|----------|
+| [User Guide](docs/USER_GUIDE.md) | Admins, lecturers, students | Step-by-step use of every menu, how results are calculated, troubleshooting |
+| [Technical Guide](docs/TECHNICAL.md) | Developers | Architecture, modules, data formats, security, error handling, testing, CI |
+| [Peer review](PEER_REVIEW.md) | Developers | Review findings for v3.0 and how each was fixed |
+| [Evaluation](EVALUATION.md) | Assessors, team | Quality before and after the LO5 improvements |
+| [Changelog](CHANGELOG.md) | Everyone | What changed in each release |
+
 ## Features
 
 - Secure login: passwords stored as salted PBKDF2-SHA256 hashes, 3-attempt lockout
@@ -72,11 +84,13 @@ S001,Aisha Rahman,Computing,72,65,58,80
 ## Running the tests
 
 ```bash
-pytest -v          # 18 unit tests: normal, boundary and invalid-input cases
+pytest -v --cov=.  # 53 tests (normal, boundary, invalid input) with coverage
 flake8 .           # PEP 8 style check
 ```
 
-The same checks run automatically on GitHub (GitHub Actions) on every push and pull request.
+The same checks run automatically on GitHub Actions on every push to any branch and on
+every pull request. The build fails if a test fails, a style issue is found, or coverage
+drops below 90%.
 
 ## Project structure
 
@@ -89,7 +103,8 @@ summary.py         class statistics
 records.py         profiles, grade recording, saving
 reports.py         results report
 data_loader.py     reading and validating the CSV file
-setup_users.py     creates demo accounts
-tests/             pytest unit tests
+setup_users.py     creates demo accounts (asks before overwriting)
+tests/             pytest tests and shared fixtures (conftest.py)
+docs/              user guide and technical guide
 .github/workflows/ continuous integration
 ```
