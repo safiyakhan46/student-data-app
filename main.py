@@ -7,7 +7,7 @@ Users log in, then see a menu that matches their role:
 """
 from getpass import getpass
 
-from auth import MAX_ATTEMPTS, load_users, verify_login
+from auth import MAX_ATTEMPTS, USERS_FILE, load_users, verify_login
 from data_loader import SUBJECTS, load_students
 from display import display_student, display_students, find_student
 from records import add_student, record_grade, save_students, update_profile
@@ -18,10 +18,10 @@ DATA_FILE = "data/students.csv"
 REPORT_FILE = "results_report.txt"
 
 
-def login():
+def login(users_file=USERS_FILE):
     """Ask for credentials up to MAX_ATTEMPTS times; return user or None."""
     try:
-        users = load_users()
+        users = load_users(users_file)
     except FileNotFoundError:
         print("No user accounts found. Run 'python setup_users.py' first.")
         return None
@@ -39,7 +39,7 @@ def login():
     return None
 
 
-def admin_menu(students):
+def admin_menu(students, data_file=DATA_FILE):
     """Menu for administrators: list, add and edit student profiles."""
     while True:
         print("\n[Admin] 1. List students  2. Add student  "
@@ -51,7 +51,7 @@ def admin_menu(students):
             try:
                 add_student(students, input("New ID: ").strip(),
                             input("Name: ").strip(), input("Course: ").strip())
-                save_students(students, DATA_FILE)
+                save_students(students, data_file)
                 print("Student added.")
             except ValueError as error:
                 print(f"Error: {error}")
@@ -61,7 +61,7 @@ def admin_menu(students):
                 update_profile(student,
                                input("New name (blank to keep): ").strip(),
                                input("New course (blank to keep): ").strip())
-                save_students(students, DATA_FILE)
+                save_students(students, data_file)
                 print("Profile updated.")
             else:
                 print("Student not found.")
@@ -69,7 +69,7 @@ def admin_menu(students):
             break
 
 
-def lecturer_menu(students):
+def lecturer_menu(students, data_file=DATA_FILE, report_file=REPORT_FILE):
     """Menu for lecturers: results, grades, summary and reports."""
     while True:
         print("\n[Lecturer] 1. View results  2. Record grade  "
@@ -82,18 +82,22 @@ def lecturer_menu(students):
             if not student:
                 print("Student not found.")
                 continue
+            subject = input(f"Subject ({', '.join(SUBJECTS)}): ")
             try:
-                subject = input(f"Subject ({', '.join(SUBJECTS)}): ")
                 mark = int(input("Mark (0-100): "))
+            except ValueError:
+                print("Error: Mark must be a whole number between 0 and 100")
+                continue
+            try:
                 record_grade(student, subject, mark)
-                save_students(students, DATA_FILE)
+                save_students(students, data_file)
                 print("Grade recorded.")
             except ValueError as error:
                 print(f"Error: {error}")
         elif choice == "3":
             display_summary(build_summary(students))
         elif choice == "4":
-            path = generate_report(students, REPORT_FILE)
+            path = generate_report(students, report_file)
             print(f"Report saved to {path}")
         elif choice == "5":
             break
@@ -114,21 +118,22 @@ def student_menu(students, user):
             break
 
 
-def main():
+def main(data_file=DATA_FILE, users_file=USERS_FILE,
+         report_file=REPORT_FILE):
     """Load the data, log the user in and open the menu for their role."""
     try:
-        students = load_students(DATA_FILE)
+        students = load_students(data_file)
     except FileNotFoundError as error:
         print(f"Error: {error}. Check the data folder and try again.")
         return
     print("=== Student Management System ===")
-    user = login()
+    user = login(users_file)
     if user is None:
         return
     if user["role"] == "admin":
-        admin_menu(students)
+        admin_menu(students, data_file)
     elif user["role"] == "lecturer":
-        lecturer_menu(students)
+        lecturer_menu(students, data_file, report_file)
     else:
         student_menu(students, user)
     print("Logged out.")
