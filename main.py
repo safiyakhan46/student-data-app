@@ -19,7 +19,15 @@ REPORT_FILE = "results_report.txt"
 
 
 def login(users_file=USERS_FILE):
-    """Ask for credentials up to MAX_ATTEMPTS times; return user or None."""
+    """Ask for a username and password, allowing MAX_ATTEMPTS tries.
+
+    Args:
+        users_file (str or Path): The users CSV file.
+
+    Returns:
+        dict or None: The logged-in user, or None after too many failed
+        attempts or if no accounts exist.
+    """
     try:
         users = load_users(users_file)
     except FileNotFoundError:
@@ -40,7 +48,15 @@ def login(users_file=USERS_FILE):
 
 
 def admin_menu(students, data_file=DATA_FILE):
-    """Menu for administrators: list, add and edit student profiles."""
+    """Show the administrator menu until the user logs out.
+
+    Admins can list students, add a student and edit a profile; every
+    change is saved to the data file straight away.
+
+    Args:
+        students (list[dict]): The loaded student records.
+        data_file (str or Path): Where changes are saved.
+    """
     while True:
         print("\n[Admin] 1. List students  2. Add student  "
               "3. Edit profile  4. Logout")
@@ -70,7 +86,16 @@ def admin_menu(students, data_file=DATA_FILE):
 
 
 def lecturer_menu(students, data_file=DATA_FILE, report_file=REPORT_FILE):
-    """Menu for lecturers: results, grades, summary and reports."""
+    """Show the lecturer menu until the user logs out.
+
+    Lecturers can view results, record grades, see the class summary and
+    generate the text report.
+
+    Args:
+        students (list[dict]): The loaded student records.
+        data_file (str or Path): Where recorded grades are saved.
+        report_file (str or Path): Where the report is written.
+    """
     while True:
         print("\n[Lecturer] 1. View results  2. Record grade  "
               "3. Class summary  4. Generate report  5. Logout")
@@ -104,7 +129,12 @@ def lecturer_menu(students, data_file=DATA_FILE, report_file=REPORT_FILE):
 
 
 def student_menu(students, user):
-    """Menu for students: view their own results only."""
+    """Show the student menu: a student can see only their own results.
+
+    Args:
+        students (list[dict]): The loaded student records.
+        user (dict): The logged-in account, with its ``student_id``.
+    """
     me = find_student(students, user["student_id"])
     if me is None:
         print("Your student record could not be found. Contact the admin.")
@@ -120,7 +150,13 @@ def student_menu(students, user):
 
 def main(data_file=DATA_FILE, users_file=USERS_FILE,
          report_file=REPORT_FILE):
-    """Load the data, log the user in and open the menu for their role."""
+    """Load the data, log the user in and open the menu for their role.
+
+    Args:
+        data_file (str or Path): The students CSV file.
+        users_file (str or Path): The users CSV file.
+        report_file (str or Path): Where lecturer reports are written.
+    """
     try:
         students = load_students(data_file)
     except FileNotFoundError as error:

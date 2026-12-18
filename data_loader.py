@@ -7,7 +7,17 @@ MIN_MARK, MAX_MARK = 0, 100
 
 
 def parse_mark(value):
-    """Convert a CSV cell to a mark: blank means 'not graded yet' (None)."""
+    """Convert one CSV cell into a mark.
+
+    Args:
+        value (str): The cell text; blank means "not graded yet".
+
+    Returns:
+        int or None: The mark, or None for a blank cell.
+
+    Raises:
+        ValueError: If the text is not a whole number or is outside 0-100.
+    """
     value = (value or "").strip()
     if value == "":
         return None
@@ -18,11 +28,20 @@ def parse_mark(value):
 
 
 def load_students(path):
-    """Read students from a CSV file and return a list of dictionaries.
+    """Read students from a CSV file.
 
-    Rows with an invalid mark are skipped with a warning instead of
-    stopping the program. A missing file raises FileNotFoundError with a
-    clear message.
+    Rows with an invalid mark are skipped with a warning naming the line,
+    instead of stopping the program.
+
+    Args:
+        path (str or Path): The students CSV file.
+
+    Returns:
+        list[dict]: One record per valid row, with ``student_id``,
+        ``name``, ``course`` and a ``marks`` dictionary.
+
+    Raises:
+        FileNotFoundError: If the file does not exist.
     """
     path = Path(path)
     if not path.exists():

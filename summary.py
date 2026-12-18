@@ -4,8 +4,18 @@ from display import format_average, format_named
 
 
 def build_summary(students):
-    """Return class statistics. Students with no marks are 'incomplete'
-    and are left out of the pass rate and averages so they don't skew them.
+    """Calculate class statistics.
+
+    Students with no marks are counted as incomplete and left out of the
+    pass rate and averages, so they do not skew them.
+
+    Args:
+        students (list[dict]): The student records.
+
+    Returns:
+        dict: ``total``, ``graded``, ``incomplete``, ``passed``,
+        ``failed``, ``pass_rate`` (%), ``class_average`` and the
+        ``top_student`` / ``lowest_student`` as (name, average) pairs.
     """
     averages = {}
     for student in students:
@@ -31,7 +41,11 @@ def build_summary(students):
 
 
 def display_summary(summary):
-    """Print the class summary."""
+    """Print the class summary.
+
+    Args:
+        summary (dict): The result of :func:`build_summary`.
+    """
     print("\n===== Class Summary =====")
     print(f"Total students : {summary['total']}")
     print(f"Incomplete     : {summary['incomplete']} (no marks yet)")
