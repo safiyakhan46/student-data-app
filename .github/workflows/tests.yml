@@ -1,10 +1,11 @@
 name: Tests
 
+# Runs on every push to any branch and on every pull request, so problems
+# are caught on feature branches before they are merged into main.
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
-    branches: [main]
 
 jobs:
   test:
@@ -27,5 +28,14 @@ jobs:
       - name: Check code style (PEP 8)
         run: flake8 .
 
-      - name: Run unit tests
-        run: pytest -v
+      - name: Run tests with coverage (fail below 90%)
+        run: >
+          pytest -v --cov=. --cov-report=term-missing
+          --cov-report=xml --cov-fail-under=90
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-python-${{ matrix.python-version }}
+          path: coverage.xml
