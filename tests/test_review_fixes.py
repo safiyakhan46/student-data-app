@@ -69,6 +69,8 @@ def test_r4_update_profile_ignores_blank_values():
     student = {"name": "Old", "course": "Computing"}
     update_profile(student, "  ", " Data Science ")
     assert student == {"name": "Old", "course": "Data Science"}
+    update_profile(student, " New Name ", "")
+    assert student == {"name": "New Name", "course": "Data Science"}
 
 
 # R5 - setup_users asks before overwriting

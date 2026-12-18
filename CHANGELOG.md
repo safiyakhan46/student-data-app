@@ -10,7 +10,7 @@
 - R5: `setup_users.py` asks before overwriting existing accounts and no longer runs on import.
 
 **Added**
-- 35 new tests (53 in total): menus, display, report and regression tests for R1–R5. Coverage rose from 35% to 99%.
+- 35 new tests (53 in total): menus, display, report and regression tests for R1–R5. Coverage rose from 35% to 100%.
 - `docs/USER_GUIDE.md` and `docs/TECHNICAL.md`.
 - Google-style docstrings (Args / Returns / Raises) for all 29 functions.
 - CI now runs on every branch, measures coverage, fails below 90%, and uploads the coverage report.

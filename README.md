@@ -6,7 +6,7 @@ A Python console application that helps a college manage student records and res
 Administrators manage student profiles, lecturers record grades and produce reports,
 and students can view their own results.
 
-**Current version:** v4.0-delivery · 53 automated tests · 99% test coverage · PEP 8 clean
+**Current version:** v4.0-delivery · 53 automated tests · 100% test coverage · PEP 8 clean
 
 ## Documentation
 
@@ -14,7 +14,7 @@ and students can view their own results.
 |----------|-----|----------|
 | [User Guide](docs/USER_GUIDE.md) | Admins, lecturers, students | Step-by-step use of every menu, how results are calculated, troubleshooting |
 | [Technical Guide](docs/TECHNICAL.md) | Developers | Architecture, modules, data formats, security, error handling, testing, CI |
-| [Peer review](PEER_REVIEW.md) | Developers | Review findings for v3.0 and how each was fixed |
+| [Code review notes](PEER_REVIEW.md) | Developers | Review findings for v3.0 and how each was fixed |
 | [Evaluation](EVALUATION.md) | Assessors, team | Quality before and after the LO5 improvements |
 | [Changelog](CHANGELOG.md) | Everyone | What changed in each release |
 

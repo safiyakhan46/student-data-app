@@ -1,4 +1,4 @@
-# Peer code review – Student Management System v3.0-quality
+# Code review notes – Student Management System v3.0-quality
 
 | | |
 |---|---|
@@ -28,12 +28,16 @@
 | R8 | Delivery | CI runs only on `main` and does not measure test coverage | Problems on feature branches are found only after merging; falling coverage goes unnoticed | Run CI on every push to every branch, and fail the build if coverage drops below 90% |
 | R9 | Documentation | The README explains installation, but there is no user guide or technical documentation | Users have no troubleshooting help, and developers have no architecture overview | Add `docs/USER_GUIDE.md` and `docs/TECHNICAL.md` (Session 12, slide 8) |
 
-## Classmate feedback (Think-Pair-Share)
-
-| Reviewer | Quality gap identified | Proposed fix |
-|----------|-----------------------|--------------|
-| _(classmate's name)_ | | |
-
 ## Outcome
 
-Every finding was turned into a commit on its own branch and merged into `main`; see `EVALUATION.md` for the before-and-after results.
+| Finding | Fixed in commit (branch) |
+|---------|--------------------------|
+| R1, R6 | `fix/review-findings`: friendly mark message; files passed as parameters |
+| R2, R4 | `fix/review-findings`: whole-number marks; trimmed and required fields |
+| R3 | `fix/review-findings`: `-` instead of `None` |
+| R5 | `fix/review-findings`: `setup_users.main()` with overwrite check |
+| R6 (tests) | `test/coverage`: 35 new tests, coverage 35% → 100% |
+| R7, R9 | `docs/user-and-technical`: docstrings, User Guide, Technical Guide |
+| R8 | `ci/coverage-all-branches`: CI on every branch with a 90% coverage gate |
+
+Every finding has a regression test or a measurable result; see `EVALUATION.md`.
