@@ -7,8 +7,9 @@ from data_loader import MAX_MARK, MIN_MARK, SUBJECTS
 def add_student(students, student_id, name, course):
     """Add a new student with no marks yet. Rejects duplicate IDs."""
     student_id = student_id.strip().upper()
-    if not student_id or not name:
-        raise ValueError("Student ID and name are required")
+    name, course = name.strip(), course.strip()
+    if not student_id or not name or not course:
+        raise ValueError("Student ID, name and course are required")
     if any(s["student_id"] == student_id for s in students):
         raise ValueError(f"Student {student_id} already exists")
     student = {"student_id": student_id, "name": name, "course": course,
@@ -19,10 +20,10 @@ def add_student(students, student_id, name, course):
 
 def update_profile(student, name=None, course=None):
     """Change a student's name and/or course; blank values are ignored."""
-    if name:
-        student["name"] = name
-    if course:
-        student["course"] = course
+    if name and name.strip():
+        student["name"] = name.strip()
+    if course and course.strip():
+        student["course"] = course.strip()
 
 
 def record_grade(student, subject, mark):
@@ -31,6 +32,8 @@ def record_grade(student, subject, mark):
     if subject not in SUBJECTS:
         raise ValueError(f"Unknown subject '{subject}'. "
                          f"Choose from {', '.join(SUBJECTS)}")
+    if isinstance(mark, bool) or not isinstance(mark, int):
+        raise ValueError("Mark must be a whole number")
     if not MIN_MARK <= mark <= MAX_MARK:
         raise ValueError(f"Mark must be between {MIN_MARK} and {MAX_MARK}")
     student["marks"][subject] = mark

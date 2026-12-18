@@ -7,6 +7,12 @@ def format_average(average):
     return f"{average:.2f}" if average is not None else "-"
 
 
+def format_named(pair):
+    """Show a (name, average) pair, or '-' when there is no such student."""
+    name, average = pair
+    return f"{name} ({average})" if name is not None else "-"
+
+
 def display_students(students):
     """Print every student with their average and result."""
     print(f"{'ID':<6}{'Name':<18}{'Course':<14}{'Average':>8}  Result")

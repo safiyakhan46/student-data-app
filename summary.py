@@ -1,5 +1,6 @@
 """Class-level summary of student performance."""
 from calculations import get_result, student_average
+from display import format_average, format_named
 
 
 def build_summary(students):
@@ -37,8 +38,6 @@ def display_summary(summary):
     print(f"Passed         : {summary['passed']}")
     print(f"Failed         : {summary['failed']}")
     print(f"Pass rate      : {summary['pass_rate']}% of graded students")
-    print(f"Class average  : {summary['class_average']}")
-    name, average = summary["top_student"]
-    print(f"Top student    : {name} ({average})")
-    name, average = summary["lowest_student"]
-    print(f"Lowest student : {name} ({average})")
+    print(f"Class average  : {format_average(summary['class_average'])}")
+    print(f"Top student    : {format_named(summary['top_student'])}")
+    print(f"Lowest student : {format_named(summary['lowest_student'])}")
